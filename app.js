@@ -5,7 +5,9 @@ const $ = id => document.getElementById(id);
 const shared = new URLSearchParams(location.search).get('s');
 let user = null, goals = [];
 
-const toast = msg => { $('toast').textContent = msg; setTimeout(() => $('toast').textContent = '', 4000); };
+let toastTimer, fresh = null;
+const toast = msg => { $('toast').textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').textContent = '', 4000); };
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const read = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
 const write = (key, val) => { try { localStorage.setItem(key, JSON.stringify(val)); } catch { toast('This browser cannot save data.'); } };
@@ -21,27 +23,63 @@ function tick() {
 }
 
 function fog() {
-  const c = $('fog'), x = c.getContext('2d');
-  let width = 0, last = null;
+  const c = $('fog'), x = c.getContext('2d'), mist = document.createElement('canvas');
+  let width = 0, last = null, touched = 0, healing = 0;
+  function paint() {
+    const m = mist.getContext('2d'), w = mist.width = c.width, h = mist.height = c.height;
+    m.fillStyle = '#b9cccd';
+    m.fillRect(0, 0, w, h);
+    const edge = m.createRadialGradient(w / 2, h / 2, h / 4, w / 2, h / 2, w * .7);
+    edge.addColorStop(0, '#b9cccd00');
+    edge.addColorStop(1, '#eef6f4');
+    m.fillStyle = edge;
+    m.fillRect(0, 0, w, h);
+    for (let i = 0; i < w * h / 260; i++) {
+      const px = Math.random() * w, py = Math.random() * h, r = Math.random() ** 3 * 3 + .4;
+      for (const [color, d] of [['#54707688', 0], ['#ffffffbb', -r / 2]]) {
+        m.fillStyle = color;
+        m.beginPath();
+        m.arc(px, py + d, d ? r / 2 : r, 0, 7);
+        m.fill();
+      }
+    }
+    x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = 1;
+    x.drawImage(mist, 0, 0);
+  }
+  function dab(px, py) {
+    const g = x.createRadialGradient(px, py, 8, px, py, 34);
+    g.addColorStop(0, '#000d');
+    g.addColorStop(1, '#0000');
+    x.globalCompositeOperation = 'destination-out';
+    x.globalAlpha = 1;
+    x.fillStyle = g;
+    x.fillRect(px - 34, py - 34, 68, 68);
+  }
   new ResizeObserver(() => {
-    if (c.clientWidth === width) return;
+    if (!c.clientWidth || c.clientWidth === width) return;
     width = c.width = c.clientWidth;
     c.height = c.clientHeight;
-    x.fillStyle = 'rgba(196,214,214,.5)';
-    x.fillRect(0, 0, c.width, c.height);
+    paint();
   }).observe(c);
-  c.onpointermove = e => {
-    const p = [e.offsetX, e.offsetY];
-    x.globalCompositeOperation = 'destination-out';
-    x.lineWidth = 46;
-    x.lineCap = 'round';
-    x.beginPath();
-    x.moveTo(...(last || p));
-    x.lineTo(p[0] + .1, p[1]);
-    x.stroke();
+  const move = e => {
+    const p = [e.offsetX, e.offsetY], from = last || p;
+    const steps = Math.ceil(Math.hypot(p[0] - from[0], p[1] - from[1]) / 8) || 1;
+    for (let i = 1; i <= steps; i++) dab(from[0] + (p[0] - from[0]) * i / steps, from[1] + (p[1] - from[1]) * i / steps);
     last = p;
+    touched = Date.now();
+    healing = 90;
   };
+  c.onpointerdown = e => { last = null; move(e); };
+  c.onpointermove = move;
   c.onpointerleave = c.onpointercancel = c.onpointerup = () => last = null;
+  setInterval(() => {
+    if (!healing || Date.now() - touched < 3000) return;
+    healing--;
+    x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = .04;
+    x.drawImage(mist, 0, 0);
+  }, 120);
 }
 
 async function save(g) {
@@ -51,13 +89,14 @@ async function save(g) {
   if (error) toast('Not synced. Check your connection and try again.');
 }
 
-async function remove(g) {
+async function remove(g, node) {
   if (!confirm('Delete this goal?')) return;
   if (user) {
     const { error } = await db.from('goals').delete().eq('id', g.id);
     if (error) return toast('Could not delete. Try again.');
   }
-  goals = goals.filter(x => x !== g);
+  if (!calm.matches) await node.animate({ opacity: 0, transform: 'translateY(60px) rotate(7deg)' }, { duration: 350, easing: 'ease-in' }).finished;
+  goals = goals.filter(x => x.id !== g.id);
   write(cacheKey(), goals);
   render();
 }
@@ -83,11 +122,11 @@ function card(g) {
       m.done = e.target.checked;
       bar.value = g.milestones.filter(x => x.done).length;
       save(g);
-    } }), m.text));
-  const node = el('article', { className: 'glass' }, el('h2', { textContent: g.title }), bar, ...steps);
+    } }), el('span', {}, el('span', { className: 'strike', textContent: m.text }))));
+  const node = el('article', { className: g.id === fresh ? 'glass new' : 'glass' }, el('h2', { textContent: g.title }), bar, ...steps);
   if (!shared) node.append(el('div', { className: 'row' },
     el('button', { textContent: 'Share progress', onclick: () => share(g) }),
-    el('button', { textContent: 'Delete', className: 'quiet', onclick: () => remove(g) })));
+    el('button', { textContent: 'Delete', className: 'quiet', onclick: () => remove(g, node) })));
   return node;
 }
 
@@ -118,7 +157,9 @@ $('add').onsubmit = e => {
   const g = { id: crypto.randomUUID(), title, milestones };
   goals.push(g);
   save(g);
+  fresh = g.id;
   render();
+  fresh = null;
   e.target.reset();
 };
 
