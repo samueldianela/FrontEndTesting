@@ -15,10 +15,33 @@ const row = g => ({ id: g.id, title: g.title, milestones: g.milestones });
 function tick() {
   const year = new Date().getFullYear() + 1;
   const s = Math.max(0, Math.floor((new Date(year, 0, 1) - Date.now()) / 1000));
-  const parts = { days: s / 86400, hours: s / 3600 % 24, minutes: s / 60 % 60, seconds: s % 60 };
-  $('title').textContent = 'Firstlight: counting down to ' + year;
-  $('clock').replaceChildren(...Object.entries(parts).map(([name, v]) =>
-    el('div', {}, el('b', { textContent: String(Math.floor(v)).padStart(2, '0') }), name)));
+  const days = Math.floor(s / 86400);
+  $('clock').replaceChildren(el('b', { textContent: days }),
+    el('span', { textContent: `${days === 1 ? 'day' : 'days'}, ${Math.floor(s / 3600) % 24} h ${Math.floor(s / 60) % 60} min ${s % 60} s until ${year}` }));
+}
+
+function fog() {
+  const c = $('fog'), x = c.getContext('2d');
+  let width = 0, last = null;
+  new ResizeObserver(() => {
+    if (c.clientWidth === width) return;
+    width = c.width = c.clientWidth;
+    c.height = c.clientHeight;
+    x.fillStyle = 'rgba(196,214,214,.5)';
+    x.fillRect(0, 0, c.width, c.height);
+  }).observe(c);
+  c.onpointermove = e => {
+    const p = [e.offsetX, e.offsetY];
+    x.globalCompositeOperation = 'destination-out';
+    x.lineWidth = 46;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(...(last || p));
+    x.lineTo(p[0] + .1, p[1]);
+    x.stroke();
+    last = p;
+  };
+  c.onpointerleave = c.onpointercancel = c.onpointerup = () => last = null;
 }
 
 async function save(g) {
@@ -106,6 +129,7 @@ $('auth').onsubmit = async e => {
 };
 $('out').onclick = () => db.auth.signOut();
 
+fog();
 tick();
 setInterval(tick, 1000);
 if (shared) {
