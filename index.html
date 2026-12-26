@@ -10,6 +10,7 @@
 <body>
 <header>
   <div class="window">
+    <canvas id="city" aria-hidden="true"></canvas>
     <canvas id="fog" aria-hidden="true"></canvas>
     <div id="clock" role="timer"></div>
     <p class="hint">Rub sideways to clear the glass.</p>
@@ -22,6 +23,7 @@
   </form>
   <button id="out" class="quiet" hidden>Sign out</button>
 </header>
+<button id="sound" type="button" class="quiet"></button>
 <main>
   <form id="add" class="glass">
     <input id="goal" placeholder="A goal for the new year" aria-label="Goal" maxlength="100" required>
@@ -30,8 +32,10 @@
   </form>
   <section id="list" aria-live="polite"></section>
 </main>
+<div id="replies" aria-live="polite"></div>
 <p id="toast" role="status"></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="fx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

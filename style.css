@@ -62,3 +62,21 @@ progress{width:100%;height:6px;accent-color:var(--lamp)}
 #toast:empty{display:none}
 @media(max-width:759px){#clock b{font-size:clamp(8rem,44vw,15rem)}#add button,#auth button{min-height:48px}label{padding:6px 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.window{background:#16303c}
+.window::after{background:linear-gradient(90deg,transparent 49.5%,#e6dcc4 0 50.5%,transparent 0),linear-gradient(115deg,transparent 56%,#ffffff1a 57% 63%,transparent 64%)}
+#city{opacity:1;pointer-events:none}
+#fog{opacity:.55}
+#sound{display:block;margin:-24px auto 30px}
+#replies{position:fixed;right:14px;bottom:14px;z-index:3;display:flex;flex-direction:column;gap:8px;width:min(280px,70vw);pointer-events:none}
+.msg{margin:0;align-self:flex-start;padding:10px 14px;background:#f3efe4;color:#1c2a2c;border-radius:14px 14px 14px 3px;box-shadow:0 10px 20px -8px #000a;font:1.15rem/1.35 "Gochi Hand",cursive;overflow-wrap:anywhere;animation:receive .45s cubic-bezier(.2,1.4,.4,1)}
+.msg.mine{align-self:flex-end;background:var(--lamp);border-radius:14px 14px 3px 14px;animation-name:send}
+.landed{animation:settle .3s ease-out}
+.dots{display:flex;gap:5px;padding:6px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:#52686b;animation:bob 1s ease-in-out infinite}
+.dots i:nth-child(2){animation-delay:.15s}
+.dots i:nth-child(3){animation-delay:.3s}
+@keyframes send{from{opacity:0;transform:translate(-20px,50px) rotate(-6deg) scale(.85)}}
+@keyframes receive{from{opacity:0;transform:translateX(30px) rotate(3deg)}}
+@keyframes settle{from{transform:scale(.94)}}
+@keyframes bob{30%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.msg,.dots i{animation:none!important}}
