@@ -1,0 +1,26 @@
+:root{--ink:#fff7ee;--night:#170f3d;--pink:#ff4fa3;--amber:#ffc46b;--teal:#4fe3d0}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:20px;color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;
+background:radial-gradient(circle at 15% 10%,#ff4fa3aa,transparent 40%),radial-gradient(circle at 90% 30%,#4fe3d077,transparent 40%),radial-gradient(circle at 50% 100%,#ffc46b88,transparent 45%),var(--night) fixed}
+header,main{max-width:960px;margin:0 auto 20px}
+.glass{background:linear-gradient(135deg,#ffffff24,#ffffff0d);-webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);border:1px solid #ffffff38;border-radius:20px;padding:20px;box-shadow:0 12px 40px #0006,inset 0 1px #fff3}
+.hero{text-align:center;border-radius:36px}
+h1{margin:0;font-size:clamp(1.4rem,4vw,2rem)}
+#clock{display:flex;justify-content:center;gap:clamp(10px,4vw,40px);margin:12px 0}
+#clock b{display:block;font-size:clamp(2.4rem,11vw,6.5rem);line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 30px var(--amber)}
+main{display:grid;gap:20px}
+#add,#list{display:grid;gap:12px;align-content:start}
+@media(min-width:760px){main{grid-template-columns:340px 1fr;align-items:start}}
+input,textarea,button{font:inherit;color:inherit;border-radius:12px;border:1px solid #ffffff40;padding:10px 14px;background:#0003;max-width:100%}
+::placeholder{color:#fff9}
+button{cursor:pointer;background:linear-gradient(90deg,var(--pink),var(--amber));color:var(--night);font-weight:700;border:0}
+button.quiet{background:#ffffff1a;color:var(--ink);font-weight:400}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+h2{margin:0;font-size:1.2rem;overflow-wrap:anywhere}
+label{display:flex;gap:10px;margin:8px 0;overflow-wrap:anywhere}
+input[type=checkbox]{accent-color:var(--teal);width:18px;height:18px;flex:none;margin-top:3px}
+progress{width:100%;height:8px;accent-color:var(--teal)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;bottom:16px;left:50%;translate:-50%;margin:0;padding:8px 16px;border-radius:12px;background:var(--night);border:1px solid var(--teal)}
+#toast:empty{display:none}

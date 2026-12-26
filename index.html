@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firstlight: New Year goals</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="glass hero">
+  <h1 id="title">Firstlight</h1>
+  <div id="clock" role="timer"></div>
+  <form id="auth" hidden>
+    <input type="email" id="email" placeholder="Email for sync and sharing" aria-label="Email" required>
+    <button>Send sign-in link</button>
+  </form>
+  <button id="out" class="quiet" hidden>Sign out</button>
+</header>
+<main>
+  <form id="add" class="glass">
+    <input id="goal" placeholder="A goal for the new year" aria-label="Goal" maxlength="100" required>
+    <textarea id="steps" rows="3" placeholder="Milestones, one per line" aria-label="Milestones" maxlength="1000" required></textarea>
+    <button>Add goal</button>
+  </form>
+  <section id="list" aria-live="polite"></section>
+</main>
+<p id="toast" role="status"></p>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
